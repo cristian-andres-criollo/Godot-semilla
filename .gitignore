@@ -22,7 +22,7 @@
 ### Build configuration ###
 ###########################
 
-/custom.py
+# custom.py: en Semilla sí se guarda (módulos que se compilan)
 
 #############################
 ### Godot generated files ###

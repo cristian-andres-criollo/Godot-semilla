@@ -30,9 +30,12 @@ eventos, Nexus y protocolo de red) es independiente de este motor y está en
 | Nombre del programa: «Semilla» (ejecutables `semilla.*`, carpeta de datos del usuario `semilla`) | `version.py`, `platform/linuxbsd/SCsub`, `platform/windows/SCsub` |
 | Ícono, pantalla de inicio e íconos de Windows | `misc/semilla/semilla.svg`, `main/app_icon.png`, `main/splash.png`, `platform/windows/*.ico` |
 | Compilaciones propias (Linux y Windows: editor y plantillas de exportación) en lugar de las de Godot | `.github/workflows/construir.yml` |
+| Sin los 19 módulos que la Semilla no usa (vídeo, CSG, navegación, FBX, WebRTC, horneado de luces...): motor más pequeño y compilación más rápida | `custom.py` |
 
-Próximos pasos: quitar los módulos que la Semilla no usa (motor más pequeño) y que `semilla-del-mundo` use este
-motor en lugar de descargar Godot.
+`custom.py` lo lee SCons solo; para recuperar un módulo basta con borrar su línea o compilar con
+`module_NOMBRE_enabled=yes`.
+
+Próximo paso: que `semilla-del-mundo` use este motor en lugar de descargar Godot.
 
 ## Compilar
 
