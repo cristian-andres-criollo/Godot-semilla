@@ -1,76 +1,50 @@
-# Godot Engine
+<p align="center"><img src="misc/semilla/semilla.svg" width="128" alt="Semilla"></p>
 
-<p align="center">
-  <a href="https://godotengine.org">
-    <img src="misc/logo/logo_outlined.svg" width="400" alt="Godot Engine logo">
-  </a>
-</p>
+# Semilla — el motor
 
-## 2D and 3D cross-platform game engine
+**Semilla** es el motor de [La Semilla del Mundo](https://github.com/cristian-andres-criollo/semilla-del-mundo),
+un motor para que cualquier persona cree mundos multijugador sin programar: el mundo son datos, el servidor
+(Cardinal) manda y cada mundo trae sus propias reglas, eventos y contenido.
 
-**[Godot Engine](https://godotengine.org) is a feature-packed, cross-platform
-game engine to create 2D and 3D games from a unified interface.** It provides a
-comprehensive set of [common tools](https://godotengine.org/features), so that
-users can focus on making games without having to reinvent the wheel. Games can
-be exported with one click to a number of platforms, including the major desktop
-platforms (Linux, macOS, Windows), mobile platforms (Android, iOS), as well as
-Web-based platforms and [consoles](https://godotengine.org/consoles).
+Este repositorio es el **motor gráfico y de ejecución** sobre el que corre la Semilla. Parte de
+**[Godot Engine](https://godotengine.org) 4.7.2-stable** y lo hace propio: nombre, identidad, solo los módulos que
+la Semilla necesita y sus propias compilaciones. La especificación de la Semilla (formato de mundos, reglas,
+eventos, Nexus y protocolo de red) es independiente de este motor y está en
+[semilla-del-mundo/especificacion](https://github.com/cristian-andres-criollo/semilla-del-mundo/tree/main/especificacion).
 
-## Free, open source and community-driven
+## Origen y licencia
 
-Godot is completely free and open source under the very permissive [MIT license](https://godotengine.org/license).
-No strings attached, no royalties, nothing. The users' games are theirs, down
-to the last line of engine code. Godot's development is fully independent and
-community-driven, empowering users to help shape their engine to match their
-expectations. It is supported by the [Godot Foundation](https://godot.foundation/)
-not-for-profit.
+- Basado en **Godot Engine 4.7.2-stable** (commit `ed1daf0bf001b61586d9930840f2f1394092c079`), © Juan Linietsky,
+  Ariel Manzur y los colaboradores de Godot Engine.
+- Godot se distribuye con la **licencia MIT** ([LICENSE.txt](LICENSE.txt)), que permite usarlo, modificarlo y
+  distribuirlo, también con otro nombre, siempre que se conserven su aviso de copyright y su licencia. Por eso
+  [LICENSE.txt](LICENSE.txt), [COPYRIGHT.txt](COPYRIGHT.txt) (incluidas las licencias de las bibliotecas de terceros
+  en `thirdparty/`) y [AUTHORS.md](AUTHORS.md) se conservan tal cual.
+- El README original de Godot está en [README_GODOT.md](README_GODOT.md).
+- Los cambios propios de Semilla se publican con la misma licencia MIT.
 
-Before being open sourced in [February 2014](https://github.com/godotengine/godot/commit/0b806ee0fc9097fa7bda7ac0109191c9c5e0a1ac),
-Godot had been developed by [Juan Linietsky](https://github.com/reduz) and
-[Ariel Manzur](https://github.com/punto-) for several years as an in-house
-engine, used to publish several work-for-hire titles.
+## Cambios respecto a Godot
 
-![Screenshot of a 3D scene in the Godot Engine editor](https://raw.githubusercontent.com/godotengine/godot-design/master/screenshots/editor_tps_demo_1920x1080.jpg)
+| Cambio | Dónde |
+|---|---|
+| Nombre del programa: «Semilla» (ejecutables `semilla.*`, carpeta de datos del usuario `semilla`) | `version.py`, `platform/linuxbsd/SCsub`, `platform/windows/SCsub` |
+| Ícono, pantalla de inicio e íconos de Windows | `misc/semilla/semilla.svg`, `main/app_icon.png`, `main/splash.png`, `platform/windows/*.ico` |
+| Compilaciones propias (Linux y Windows: editor y plantillas de exportación) en lugar de las de Godot | `.github/workflows/construir.yml` |
 
-## Getting the engine
+Próximos pasos: quitar los módulos que la Semilla no usa (motor más pequeño) y que `semilla-del-mundo` use este
+motor en lugar de descargar Godot.
 
-### Binary downloads
+## Compilar
 
-Official binaries for the Godot editor and the export templates can be found
-[on the Godot website](https://godotengine.org/download).
+Igual que Godot (ver [su documentación](https://docs.godotengine.org/en/4.7/contributing/development/compiling/)),
+con Python 3 y SCons:
 
-### Compiling from source
+```
+pip install scons
+scons platform=linuxbsd target=editor -j4          # editor para Linux: bin/semilla.linuxbsd.editor.x86_64
+scons platform=windows target=editor -j4           # editor para Windows (con MinGW o Visual Studio)
+scons platform=linuxbsd target=template_release    # plantilla para exportar juegos
+```
 
-[See the official docs](https://docs.godotengine.org/en/latest/engine_details/development/compiling)
-for compilation instructions for every supported platform.
-
-## Community and contributing
-
-Godot is not only an engine but an ever-growing community of users and engine
-developers. The main community channels are listed [on the homepage](https://godotengine.org/community).
-
-The best way to get in touch with the core engine developers is to join the
-[Godot Contributors Chat](https://chat.godotengine.org).
-
-To get started contributing to the project, see the [contributing guide](CONTRIBUTING.md).
-This document also includes guidelines for reporting bugs.
-
-## Documentation and demos
-
-The official documentation is hosted on [Read the Docs](https://docs.godotengine.org).
-It is maintained by the Godot community in its own [GitHub repository](https://github.com/godotengine/godot-docs).
-
-The [class reference](https://docs.godotengine.org/en/latest/classes/)
-is also accessible from the Godot editor.
-
-We also maintain official demos in their own [GitHub repository](https://github.com/godotengine/godot-demo-projects)
-as well as a list of [awesome Godot community resources](https://github.com/godotengine/awesome-godot).
-
-There are also a number of other
-[learning resources](https://docs.godotengine.org/en/latest/community/tutorials.html)
-provided by the community, such as text and video tutorials, demos, etc.
-Consult the [community channels](https://godotengine.org/community)
-for more information.
-
-[![Code Triagers Badge](https://www.codetriage.com/godotengine/godot/badges/users.svg)](https://www.codetriage.com/godotengine/godot)
-[![Translate on Weblate](https://hosted.weblate.org/widgets/godot-engine/-/godot/svg-badge.svg)](https://hosted.weblate.org/engage/godot-engine/?utm_source=widget)
+En GitHub, la compilación se lanza a mano (pestaña **Actions** → «Construir Semilla» → *Run workflow*) o al crear
+una etiqueta `v*`, que además publica una versión con los archivos.
