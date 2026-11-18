@@ -34,11 +34,11 @@ jobs:
           - nombre: Windows, editor
             plataforma: windows
             objetivo: editor
-            extra: "use_mingw=yes"
+            extra: "use_mingw=yes d3d12=no"
           - nombre: Windows, plantilla de exportación
             plataforma: windows
             objetivo: template_release
-            extra: "use_mingw=yes"
+            extra: "use_mingw=yes d3d12=no"
     steps:
       - uses: actions/checkout@v4
 
