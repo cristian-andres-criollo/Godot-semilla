@@ -70,7 +70,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: semilla-${{ matrix.plataforma }}-${{ matrix.objetivo }}
-          path: bin/*
+          # Solo los programas (bin/obj tiene los archivos intermedios de la compilación).
+          path: bin/semilla.*
+          if-no-files-found: error
           retention-days: 14
 
   publicar:
@@ -90,4 +92,12 @@ jobs:
         run: |
           cd binarios
           for d in */; do (cd "$d" && zip -q -r "../${d%/}.zip" .); done
-          gh release create "$GITHUB_REF_NAME" *.zip --generate-notes --repo "$GITHUB_REPOSITORY"
+          # Plantillas de exportación (.tpz): las que usa el editor para exportar juegos.
+          # Se instalan en la carpeta de datos de Semilla: export_templates/4.7.2.stable/
+          mkdir -p plantillas/templates
+          echo "4.7.2.stable" > plantillas/templates/version.txt
+          cp semilla-linuxbsd-template_release/semilla.linuxbsd.template_release.x86_64 plantillas/templates/linux_release.x86_64
+          cp semilla-windows-template_release/semilla.windows.template_release.x86_64.exe plantillas/templates/windows_release_x86_64.exe
+          cp semilla-windows-template_release/semilla.windows.template_release.x86_64.console.exe plantillas/templates/windows_release_x86_64_console.exe
+          (cd plantillas && zip -q -r ../semilla-plantillas.tpz templates)
+          gh release create "$GITHUB_REF_NAME" *.zip semilla-plantillas.tpz --generate-notes --repo "$GITHUB_REPOSITORY"
