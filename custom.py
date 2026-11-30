@@ -5,13 +5,14 @@
 # basta con borrar su línea (o compilar con module_NOMBRE_enabled=yes).
 #
 # Se conservan, entre otros: gdscript, gltf (modelos y avatares), openxr (realidad
-# virtual), enet + mbedtls (red cifrada), websocket (protocolo propio), multiplayer,
+# virtual), mbedtls (cifrado TLS), websocket (protocolo propio), multiplayer,
 # ogg/vorbis/mp3 (sonidos), jpg/png/svg/webp (imágenes), regex, zip (paquetes
 # .semilla), las fuentes (freetype, text_server_*), la física y los compresores de
 # texturas que usa el editor al importar.
 
 module_camera_enabled = "no"             # cámaras del dispositivo
 module_csg_enabled = "no"                # formas CSG
+module_enet_enabled = "no"               # red interna de Godot: la Semilla usa su protocolo propio
 module_fbx_enabled = "no"                # importar FBX (la Semilla usa glTF)
 module_gridmap_enabled = "no"
 module_interactive_music_enabled = "no"
