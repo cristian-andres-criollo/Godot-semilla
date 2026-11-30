@@ -1,4 +1,5 @@
-# Construye el motor Semilla (editor y plantillas de exportación) para Linux y Windows.
+# Construye el motor Semilla (editor y plantillas de exportación) para Linux y Windows,
+# y la plantilla de exportación de macOS (universal: Apple Silicon e Intel) en un Mac.
 # Solo se ejecuta a mano (Actions → «Construir Semilla» → Run workflow; con un
 # nombre de versión, además la publica) o al crear una etiqueta v*, porque cada
 # compilación tarda bastante: así no se gastan minutos de GitHub en cada cambio.
@@ -80,10 +81,70 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  macos:
+    name: macOS, plantilla de exportación (${{ matrix.arch }})
+    runs-on: macos-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm64, x86_64]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Herramientas de compilación
+        run: pip3 install --break-system-packages scons || pip3 install scons
+
+      - name: Caché de compilación
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.SCONS_CACHE }}
+          key: scons-macos-${{ matrix.arch }}-${{ github.sha }}
+          restore-keys: scons-macos-${{ matrix.arch }}-
+
+      # Sin Vulkan (MoltenVK): en Apple Silicon se dibuja con Metal; en Intel, con OpenGL.
+      - name: Compilar
+        run: scons platform=macos target=template_release arch=${{ matrix.arch }} vulkan=no -j3
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: semilla-macos-${{ matrix.arch }}
+          path: bin/semilla.*
+          if-no-files-found: error
+          retention-days: 14
+
+  macos-universal:
+    name: macOS, plantilla universal
+    needs: macos
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: semilla-macos-*
+          path: mac
+          merge-multiple: true
+      - name: Unir Apple Silicon e Intel y armar macos.zip
+        run: |
+          ls -la mac
+          lipo -create mac/semilla.macos.template_release.arm64 mac/semilla.macos.template_release.x86_64 -output semilla.universal
+          lipo -info semilla.universal
+          cp -r misc/dist/macos_template.app .
+          mkdir -p macos_template.app/Contents/MacOS
+          cp semilla.universal macos_template.app/Contents/MacOS/godot_macos_release.universal
+          cp semilla.universal macos_template.app/Contents/MacOS/godot_macos_debug.universal
+          chmod +x macos_template.app/Contents/MacOS/godot_macos_*.universal
+          zip -q -9 -r macos.zip macos_template.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: semilla-macos-plantilla
+          path: macos.zip
+          retention-days: 14
+
   publicar:
     name: Publicar la versión
     if: startsWith(github.ref, 'refs/tags/v') || inputs.version != ''
-    needs: construir
+    needs: [construir, macos-universal]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -91,6 +152,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: binarios
+          pattern: semilla-*-*
       - name: Crear la versión
         env:
           GH_TOKEN: ${{ github.token }}
@@ -104,6 +166,8 @@ jobs:
           cp semilla-linuxbsd-template_release/semilla.linuxbsd.template_release.x86_64 plantillas/templates/linux_release.x86_64
           cp semilla-windows-template_release/semilla.windows.template_release.x86_64.exe plantillas/templates/windows_release_x86_64.exe
           cp semilla-windows-template_release/semilla.windows.template_release.x86_64.console.exe plantillas/templates/windows_release_x86_64_console.exe
+          cp semilla-macos-plantilla/macos.zip plantillas/templates/macos.zip
+          rm -rf semilla-macos-* # la de macOS va solo dentro de las plantillas
           (cd plantillas && zip -q -r ../semilla-plantillas.tpz templates)
           VERSION="${{ inputs.version }}"
           VERSION="${VERSION:-$GITHUB_REF_NAME}"
